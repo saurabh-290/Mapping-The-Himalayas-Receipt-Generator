@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mapping The Himalayas</title>
+  <style>
+    :root{
+      --accent:#0f766e;
+      --accent-600:#0d9488;
+      --ink:#0b1324;
+      --muted:#6b7280;
+      --bg:#f8fafc;
+      --card:#ffffff;
+      --border:#e5e7eb;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+    .container{max-width:1000px;margin:32px auto;padding:0 16px}
+    .app{display:grid;gap:16px;grid-template-columns:1fr 1fr;align-items:start}
+    @media (max-width: 980px){.app{grid-template-columns:1fr}}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:0 8px 20px rgba(2,6,23,.06)}
+    .card h2{margin:0;padding:16px 20px;border-bottom:1px solid var(--border);font-size:18px}
+    .card .body{padding:16px 20px}
+    .grid{display:grid;gap:12px}
+    .grid.cols-2{grid-template-columns:1fr 1fr}
+    @media(max-width:860px){.grid.cols-2{grid-template-columns:1fr}}
+    label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}
+    input,select{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:#fff;font-size:14px}
+    input[type="date"]{padding:9px 12px}
+    .btnbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+    button{appearance:none;border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:999px;padding:10px 14px;font-weight:600;cursor:pointer}
+    button.secondary{background:#fff;color:var(--accent);border-color:var(--accent)}
+    button.ghost{background:#fff;border-color:var(--border);color:var(--ink)}
+    .muted{color:var(--muted)}
+    #receipt{background:#fff;border-radius:16px;border:1px solid var(--border)}
+    #receipt .wrap{padding:28px}
+    .r-header{display:flex;align-items:center;gap:16px}
+    .logo{width:300px;height:auto;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+    .logo img{width:100%;height:auto;display:block}
+    .company h1{font-size:20px;margin:0 0 4px}
+    .company .sub{font-size:12px;color:var(--muted)}
+    .meta{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+    .meta .kv{border:1px solid var(--border);border-radius:10px;padding:10px;}
+    .kv .k{font-size:11px;color:var(--muted)}
+    .kv .v{font-weight:600;margin-top:4px}
+    .section{margin-top:18px}
+    .section h3{margin:0 0 10px;font-size:14px;border-bottom:1px dashed var(--border);padding-bottom:6px;color:#111827}
+    table{width:100%;border-collapse:collapse}
+    th,td{border-bottom:1px solid var(--border);padding:10px;text-align:left;font-size:14px}
+    th{font-size:12px;color:var(--muted);font-weight:600}
+    .totals{margin-top:8px;display:grid;gap:6px;max-width:360px;margin-left:auto}
+    .totals .row{display:grid;grid-template-columns:1fr auto}
+    .grand{font-size:18px;font-weight:800}
+    @media print{
+      body{background:#fff}
+      .container{margin:0;padding:0}
+      .app{display:block}
+      .card, .btnbar{display:none !important}
+      #receipt{border:none;border-radius:0}
+      #receipt .wrap{padding:20mm}
+      @page {margin: 0;}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="app">
+      <!-- FORM PANEL -->
+      <div class="card">
+        <h2>Booking Inputs</h2>
+        <form id="bookingForm" class="body grid cols-2">
+          <div>
+            <label>Client Full Name *</label>
+            <input id="clientName" placeholder="Client name" required />
+          </div>
+          <div>
+            <label>Client Contact *</label>
+            <div style="display:flex;gap:6px">
+              <select id="countryCode" style="flex:1" required>
+                <option value="">Select Country Code</option>
+                <option value="+1">+1 (United States)</option>
+                <option value="+44">+44 (United Kingdom)</option>
+                <option value="+91">+91 (India)</option>
+                <option value="+61">+61 (Australia)</option>
+                <option value="+81">+81 (Japan)</option>
+                <option value="+971">+971 (UAE)</option>
+                <option value="+92">+92 (Pakistan)</option>
+                <option value="+977">+977 (Nepal)</option>
+                <option value="other">Other (manual)</option>
+              </select>
+              <input id="manualCode" placeholder="Custom Code" style="width:80px;display:none" />
+              <input id="clientContact" placeholder="Phone" style="width:150px" required />
+            </div>
+          </div>
+
+          <div>
+            <label>Trip / Package Name *</label>
+            <input id="tripName" placeholder="e.g., Everest Base Camp Trek" required />
+          </div>
+
+          <div>
+            <label>Start Date *</label>
+            <input id="startDate" type="date" required />
+          </div>
+          <div>
+            <label>End Date *</label>
+            <input id="endDate" type="date" required />
+          </div>
+
+          <div>
+            <label>Travellers (Adults) *</label>
+            <input id="adults" type="number" min="1" value="1" required />
+          </div>
+
+          <div>
+            <label>Price / Adult (₹) *</label>
+            <input id="priceAdult" type="number" min="1" step="0.01" value="0" required />
+          </div>
+
+          <div>
+            <label>Payment Status *</label>
+            <select id="paymentStatus" required>
+              <option value="paid">Paid</option>
+              <option value="not_paid">Not Paid</option>
+              <option value="partial">Partially Paid</option>
+            </select>
+          </div>
+
+          <div id="partialAmountWrap" style="display:none">
+            <label>Amount Paid (₹)</label>
+            <input id="partialAmount" type="number" min="0" step="0.01" value="0" />
+          </div>
+
+          <div class="btnbar">
+            <button id="generate" type="submit">Generate Receipt</button>
+            <button class="secondary" id="printPdf" type="button" disabled>Print / Save as PDF</button>
+            <button class="ghost" id="downloadHtml" type="button" disabled>Download as HTML</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- RECEIPT PANEL -->
+      <div id="receipt">
+        <div class="wrap">
+          <div class="r-header">
+            <div class="logo"><img src="download.png" alt="Logo"/></div>
+            <div class="company">
+              <h1>Mapping The Himalayas</h1>
+              <div class="sub">Secret Waterfall Road, Upper Tapovan, Tehri Garhwal, Rishikesh 249192 • www.mappingthehimalayas.com</div>
+            </div>
+            <div style="margin-left:auto;text-align:right">
+              <div class="muted" id="issuedOn" style="margin-top:8px;font-size:12px">Issued: —</div>
+            </div>
+          </div>
+
+          <div class="meta">
+            <div class="kv"><div class="k">Receipt No.</div><div class="v" id="rNo">—</div></div>
+            <div class="kv"><div class="k">Client</div><div class="v" id="rClient">—</div></div>
+            <div class="kv"><div class="k">Contact</div><div class="v" id="rContact">—</div></div>
+          </div>
+
+          <div class="section">
+            <h3>Trip Details</h3>
+            <div class="grid cols-2">
+              <div class="kv"><div class="k">Package</div><div class="v" id="rTrip">—</div></div>
+              <div class="kv"><div class="k">Dates</div><div class="v" id="rDates">—</div></div>
+            </div>
+          </div>
+
+          <div class="section">
+            <h3>Headcount & Pricing</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>Description</th>
+                  <th>No. of Persons</th>
+                  <th>Unit (₹)</th>
+                  <th>Amount (₹)</th>
+                </tr>
+              </thead>
+              <tbody id="lineItems">
+                <tr><td class="muted" colspan="4">Generate to see line-items…</td></tr>
+              </tbody>
+            </table>
+            <div class="totals">
+              <div class="row"><div>Subtotal</div><div id="tSubtotal">₹0.00</div></div>
+              <div class="row"><div>Payment Status</div><div id="tPayment">—</div></div>
+              <div class="row grand"><div>Grand Total</div><div id="tGrand">₹0.00</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const fmt = (n) => new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'}).format(+n||0);
+
+    const PREFIX_KEY = 'mth_install_prefix';
+    const COUNTER_KEY = 'mth_seq_counter';
+    let installPrefix = localStorage.getItem(PREFIX_KEY);
+    if(!installPrefix){
+      installPrefix = Array.from({length:3}, ()=> String.fromCharCode(65 + Math.floor(Math.random()*26))).join('');
+      localStorage.setItem(PREFIX_KEY, installPrefix);
+    }
+    let seqCounter = parseInt(localStorage.getItem(COUNTER_KEY) || '0', 10);
+    const nextSlipId = () => {
+      seqCounter += 1;
+      localStorage.setItem(COUNTER_KEY, String(seqCounter));
+      const suffix = Array.from({length:9}, ()=> {
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        return chars.charAt(Math.floor(Math.random()*chars.length));
+      }).join('');
+      return installPrefix + suffix;
+    };
+
+    // Toggle manual country code
+    document.getElementById('countryCode').addEventListener('change', (e)=>{
+      document.getElementById('manualCode').style.display = e.target.value === 'other' ? 'block' : 'none';
+    });
+
+    // Toggle partial amount
+    document.getElementById('paymentStatus').addEventListener('change',(e)=>{
+      document.getElementById('partialAmountWrap').style.display = e.target.value === 'partial' ? 'block' : 'none';
+    });
+
+    document.getElementById('bookingForm').addEventListener('submit',(e)=>{
+      e.preventDefault();
+
+      const client = document.getElementById('clientName').value;
+      const codeSel = document.getElementById('countryCode').value;
+      const code = codeSel === 'other' ? document.getElementById('manualCode').value : codeSel;
+      const contact = code + ' ' + document.getElementById('clientContact').value;
+      const trip = document.getElementById('tripName').value;
+      const s = document.getElementById('startDate').value;
+      const eDate = document.getElementById('endDate').value;
+      const adults = +document.getElementById('adults').value;
+      const pAdult = +document.getElementById('priceAdult').value;
+      const payStatus = document.getElementById('paymentStatus').value;
+      const partial = +document.getElementById('partialAmount').value || 0;
+
+      const receiptNo = nextSlipId();
+      const issueStr = new Date().toLocaleString('en-IN',{dateStyle:'medium', timeStyle:'short'});
+      const dateStr = s && eDate ? `${s} → ${eDate}` : (s || eDate || '—');
+
+      const subtotal = adults*pAdult;
+      const grand = subtotal;
+
+      let paymentText = '';
+      if(payStatus === 'paid') paymentText = 'Paid in Full';
+      if(payStatus === 'not_paid') paymentText = 'Not Paid';
+      if(payStatus === 'partial') paymentText = `Partially Paid (₹${partial})`;
+
+      document.getElementById('rClient').textContent = client;
+      document.getElementById('rContact').textContent = contact;
+      document.getElementById('rTrip').textContent = trip;
+      document.getElementById('rDates').textContent = dateStr;
+
+      document.getElementById('rNo').textContent = receiptNo;
+      document.getElementById('issuedOn').textContent = `Issued: ${issueStr}`;
+
+      const tbody = document.getElementById('lineItems');
+      tbody.innerHTML = '';
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>Adults</td><td>${adults}</td><td>${fmt(pAdult)}</td><td>${fmt(adults*pAdult)}</td>`;
+      tbody.appendChild(tr);
+
+      document.getElementById('tSubtotal').textContent = fmt(subtotal);
+      document.getElementById('tGrand').textContent = fmt(grand);
+      document.getElementById('tPayment').textContent = paymentText;
+
+      document.getElementById('printPdf').disabled = false;
+      document.getElementById('downloadHtml').disabled = false;
+    });
+
+    document.getElementById('printPdf').addEventListener('click', ()=>{
+      window.print();
+    });
+
+    document.getElementById('downloadHtml').addEventListener('click', ()=>{
+      const blob = new Blob([document.documentElement.outerHTML], {type:'text/html'});
+      const a = document.createElement('a');
+      const dt = new Date().toISOString().slice(0,10);
+      a.href = URL.createObjectURL(blob);
+      a.download = `Himalayan_Receipt_${dt}.html`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+  </script>
+</body>
+</html>
