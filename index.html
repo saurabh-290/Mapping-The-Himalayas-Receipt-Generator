@@ -1,292 +1,2330 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Mapping The Himalayas</title>
-  <style>
-    :root{
-      --accent:#0f766e;
-      --accent-600:#0d9488;
-      --ink:#0b1324;
-      --muted:#6b7280;
-      --bg:#f8fafc;
-      --card:#ffffff;
-      --border:#e5e7eb;
-    }
-    *{box-sizing:border-box}
-    body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
-    .container{max-width:1000px;margin:32px auto;padding:0 16px}
-    .app{display:grid;gap:16px;grid-template-columns:1fr 1fr;align-items:start}
-    @media (max-width: 980px){.app{grid-template-columns:1fr}}
-    .card{background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:0 8px 20px rgba(2,6,23,.06)}
-    .card h2{margin:0;padding:16px 20px;border-bottom:1px solid var(--border);font-size:18px}
-    .card .body{padding:16px 20px}
-    .grid{display:grid;gap:12px}
-    .grid.cols-2{grid-template-columns:1fr 1fr}
-    @media(max-width:860px){.grid.cols-2{grid-template-columns:1fr}}
-    label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}
-    input,select{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:#fff;font-size:14px}
-    input[type="date"]{padding:9px 12px}
-    .btnbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
-    button{appearance:none;border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:999px;padding:10px 14px;font-weight:600;cursor:pointer}
-    button.secondary{background:#fff;color:var(--accent);border-color:var(--accent)}
-    button.ghost{background:#fff;border-color:var(--border);color:var(--ink)}
-    .muted{color:var(--muted)}
-    #receipt{background:#fff;border-radius:16px;border:1px solid var(--border)}
-    #receipt .wrap{padding:28px}
-    .r-header{display:flex;align-items:center;gap:16px}
-    .logo{width:300px;height:auto;border:1px solid var(--border);border-radius:12px;overflow:hidden}
-    .logo img{width:100%;height:auto;display:block}
-    .company h1{font-size:20px;margin:0 0 4px}
-    .company .sub{font-size:12px;color:var(--muted)}
-    .meta{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
-    .meta .kv{border:1px solid var(--border);border-radius:10px;padding:10px;}
-    .kv .k{font-size:11px;color:var(--muted)}
-    .kv .v{font-weight:600;margin-top:4px}
-    .section{margin-top:18px}
-    .section h3{margin:0 0 10px;font-size:14px;border-bottom:1px dashed var(--border);padding-bottom:6px;color:#111827}
-    table{width:100%;border-collapse:collapse}
-    th,td{border-bottom:1px solid var(--border);padding:10px;text-align:left;font-size:14px}
-    th{font-size:12px;color:var(--muted);font-weight:600}
-    .totals{margin-top:8px;display:grid;gap:6px;max-width:360px;margin-left:auto}
-    .totals .row{display:grid;grid-template-columns:1fr auto}
-    .grand{font-size:18px;font-weight:800}
-    @media print{
-      body{background:#fff}
-      .container{margin:0;padding:0}
-      .app{display:block}
-      .card, .btnbar{display:none !important}
-      #receipt{border:none;border-radius:0}
-      #receipt .wrap{padding:20mm}
-      @page {margin: 0;}
-    }
-  </style>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mapping The Himalayas – Booking Receipt Generator</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet" />
+
+    <style>
+        /* ============================================================
+           CSS CUSTOM PROPERTIES (Light & Dark Themes)
+           ============================================================ */
+        :root {
+            --color-primary: #0f766e;
+            --color-primary-light: #0d9488;
+            --color-primary-dark: #0b5e56;
+            --color-primary-bg: #e6f7f5;
+
+            --color-ink: #0b1324;
+            --color-ink-secondary: #374151;
+            --color-muted: #6b7280;
+            --color-muted-light: #9ca3af;
+
+            --color-bg: #f1f5f9;
+            --color-bg-card: #ffffff;
+            --color-bg-card-hover: #fafbfc;
+            --color-border: #e5e7eb;
+            --color-border-focus: #0f766e;
+
+            --color-success: #10b981;
+            --color-success-bg: #d1fae5;
+            --color-warning: #f59e0b;
+            --color-warning-bg: #fef3c7;
+            --color-danger: #ef4444;
+            --color-danger-bg: #fee2e2;
+
+            --color-shadow: rgba(2, 6, 23, 0.08);
+            --color-shadow-lg: rgba(2, 6, 23, 0.12);
+
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+            --radius-full: 9999px;
+
+            --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            --transition: 0.25s ease;
+        }
+
+        [data-theme="dark"] {
+            --color-ink: #f1f5f9;
+            --color-ink-secondary: #d1d5db;
+            --color-muted: #9ca3af;
+            --color-muted-light: #6b7280;
+            --color-bg: #0f172a;
+            --color-bg-card: #1e293b;
+            --color-bg-card-hover: #253247;
+            --color-border: #334155;
+            --color-border-focus: #0d9488;
+            --color-primary-bg: #1a3a36;
+            --color-success-bg: #1a3a36;
+            --color-warning-bg: #3d2e1a;
+            --color-danger-bg: #3d1a1a;
+            --color-shadow: rgba(0, 0, 0, 0.3);
+            --color-shadow-lg: rgba(0, 0, 0, 0.45);
+        }
+
+        /* ============================================================
+           RESET & BASE
+           ============================================================ */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--color-bg);
+            color: var(--color-ink);
+            line-height: 1.6;
+            transition: background var(--transition), color var(--transition);
+            min-height: 100vh;
+            padding: 20px 16px 40px;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--color-border-focus);
+            outline-offset: 2px;
+            border-radius: var(--radius-sm);
+        }
+
+        .app-wrapper {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        /* ============================================================
+           HEADER
+           ============================================================ */
+        .app-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px 20px;
+            padding: 14px 24px;
+            background: var(--color-bg-card);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            box-shadow: 0 4px 16px var(--color-shadow);
+            margin-bottom: 24px;
+            transition: background var(--transition), border var(--transition), box-shadow var(--transition);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: var(--radius-md);
+            background: var(--color-primary);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 18px;
+            letter-spacing: 0.5px;
+            flex-shrink: 0;
+        }
+
+        .brand-text h1 {
+            font-size: 20px;
+            font-weight: 700;
+            line-height: 1.2;
+            color: var(--color-ink);
+            letter-spacing: -0.3px;
+        }
+
+        .brand-text .tagline {
+            font-size: 12px;
+            color: var(--color-muted);
+            font-weight: 400;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .theme-toggle {
+            appearance: none;
+            background: var(--color-bg);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-full);
+            padding: 8px 14px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--color-ink-secondary);
+            cursor: pointer;
+            transition: background var(--transition), border var(--transition), color var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .theme-toggle:hover {
+            background: var(--color-bg-card-hover);
+            border-color: var(--color-muted-light);
+        }
+
+        .btn-recent {
+            appearance: none;
+            background: var(--color-bg);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-full);
+            padding: 8px 14px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--color-ink-secondary);
+            cursor: pointer;
+            transition: background var(--transition), border var(--transition), color var(--transition);
+        }
+
+        .btn-recent:hover {
+            background: var(--color-bg-card-hover);
+            border-color: var(--color-muted-light);
+        }
+
+        /* ============================================================
+           MAIN GRID
+           ============================================================ */
+        .app-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 28px;
+            align-items: start;
+        }
+
+        @media (max-width: 1024px) {
+            .app-grid {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+        }
+
+        /* ============================================================
+           CARDS
+           ============================================================ */
+        .card {
+            background: var(--color-bg-card);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            box-shadow: 0 4px 20px var(--color-shadow);
+            transition: background var(--transition), border var(--transition), box-shadow var(--transition);
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--color-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .card-header h2 {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--color-ink);
+            letter-spacing: -0.2px;
+            margin: 0;
+        }
+
+        .card-header .badge {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: var(--radius-full);
+            background: var(--color-primary-bg);
+            color: var(--color-primary);
+        }
+
+        .card-body {
+            padding: 18px 24px 22px;
+        }
+
+        /* ============================================================
+           FORM STYLES
+           ============================================================ */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px 20px;
+        }
+
+        @media (max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--color-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .form-group label .required {
+            color: var(--color-danger);
+            margin-left: 2px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 9px 14px;
+            border: 1.5px solid var(--color-border);
+            border-radius: var(--radius-sm);
+            background: var(--color-bg);
+            color: var(--color-ink);
+            font-size: 14px;
+            font-family: var(--font);
+            transition: border var(--transition), background var(--transition), box-shadow var(--transition);
+            appearance: none;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: var(--color-border-focus);
+            box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.12);
+            outline: none;
+        }
+
+        .form-group input::placeholder {
+            color: var(--color-muted-light);
+            font-weight: 400;
+        }
+
+        .form-group .input-hint {
+            font-size: 11px;
+            color: var(--color-muted-light);
+            margin-top: 2px;
+        }
+
+        .phone-row {
+            display: flex;
+            gap: 8px;
+            align-items: stretch;
+        }
+
+        .phone-row select {
+            flex: 0 0 110px;
+            min-width: 80px;
+        }
+
+        .phone-row input {
+            flex: 1;
+        }
+
+        .phone-row #manualCode {
+            flex: 0 0 80px;
+            display: none;
+        }
+
+        .btn-bar {
+            grid-column: 1 / -1;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 4px;
+        }
+
+        .btn {
+            appearance: none;
+            border: none;
+            border-radius: var(--radius-full);
+            padding: 10px 22px;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: var(--font);
+            cursor: pointer;
+            transition: all var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            line-height: 1.4;
+            min-height: 44px;
+        }
+
+        .btn-primary {
+            background: var(--color-primary);
+            color: #fff;
+            border: 1.5px solid var(--color-primary);
+        }
+
+        .btn-primary:hover {
+            background: var(--color-primary-dark);
+            border-color: var(--color-primary-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(15, 118, 110, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-secondary {
+            background: var(--color-bg-card);
+            color: var(--color-primary);
+            border: 1.5px solid var(--color-primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--color-primary-bg);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-ghost {
+            background: var(--color-bg-card);
+            color: var(--color-ink-secondary);
+            border: 1.5px solid var(--color-border);
+        }
+
+        .btn-ghost:hover {
+            background: var(--color-bg-card-hover);
+            border-color: var(--color-muted-light);
+            transform: translateY(-1px);
+        }
+
+        .btn-ghost:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ============================================================
+           TOAST NOTIFICATIONS
+           ============================================================ */
+        .toast-container {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 9999;
+            max-width: 400px;
+            width: 100%;
+            pointer-events: none;
+        }
+
+        .toast {
+            pointer-events: auto;
+            background: var(--color-bg-card);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            padding: 12px 18px;
+            box-shadow: 0 8px 32px var(--color-shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: slideIn 0.35s ease forwards;
+            transition: background var(--transition), border var(--transition), box-shadow var(--transition);
+            backdrop-filter: blur(4px);
+        }
+
+        .toast.hiding {
+            animation: slideOut 0.3s ease forwards;
+        }
+
+        .toast .toast-icon {
+            font-size: 18px;
+            flex-shrink: 0;
+            line-height: 1;
+            font-weight: 700;
+        }
+
+        .toast .toast-content {
+            flex: 1;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--color-ink);
+        }
+
+        .toast .toast-dismiss {
+            background: none;
+            border: none;
+            color: var(--color-muted);
+            cursor: pointer;
+            font-size: 18px;
+            padding: 0 4px;
+            line-height: 1;
+            transition: color var(--transition);
+        }
+
+        .toast .toast-dismiss:hover {
+            color: var(--color-ink);
+        }
+
+        .toast-success {
+            border-left: 4px solid var(--color-success);
+        }
+        .toast-error {
+            border-left: 4px solid var(--color-danger);
+        }
+        .toast-warning {
+            border-left: 4px solid var(--color-warning);
+        }
+        .toast-info {
+            border-left: 4px solid var(--color-primary);
+        }
+
+        @keyframes slideIn {
+            0% {
+                opacity: 0;
+                transform: translateX(40px) scale(0.96);
+            }
+            100% {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+            }
+        }
+
+        @keyframes slideOut {
+            0% {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateX(40px) scale(0.96);
+            }
+        }
+
+        /* ============================================================
+           RECEIPT PANEL
+           ============================================================ */
+        #receipt {
+            background: var(--color-bg-card);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            box-shadow: 0 4px 20px var(--color-shadow);
+            transition: background var(--transition), border var(--transition), box-shadow var(--transition);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .receipt-stamp-bg {
+            position: absolute;
+            top: 40px;
+            left: 40px;
+            width: 140px;
+            height: 140px;
+            opacity: 0.06;
+            pointer-events: none;
+            z-index: 1;
+            user-select: none;
+            transform: rotate(-12deg);
+        }
+
+        .receipt-stamp-bg svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .receipt-wrap {
+            padding: 28px 32px 24px;
+            position: relative;
+            z-index: 2;
+        }
+
+        @media (max-width: 600px) {
+            .receipt-wrap {
+                padding: 16px 14px 14px;
+            }
+            .receipt-stamp-bg {
+                width: 90px;
+                height: 90px;
+                top: 20px;
+                left: 20px;
+            }
+        }
+
+        /* ---- Receipt Header ---- */
+        .receipt-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            flex-wrap: wrap;
+            padding-bottom: 14px;
+            border-bottom: 2px solid var(--color-border);
+            margin-bottom: 14px;
+        }
+
+        .receipt-logo {
+            width: 64px;
+            height: 64px;
+            border-radius: var(--radius-md);
+            background: var(--color-primary);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 22px;
+            letter-spacing: 0.5px;
+            flex-shrink: 0;
+            object-fit: contain;
+        }
+
+        .receipt-company {
+            flex: 1;
+        }
+
+        .receipt-company h2 {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--color-ink);
+            letter-spacing: -0.3px;
+            margin: 0 0 2px;
+        }
+
+        .receipt-company .address {
+            font-size: 12px;
+            color: var(--color-muted);
+            line-height: 1.5;
+        }
+
+        .receipt-company .website {
+            font-size: 12px;
+            color: var(--color-primary);
+            font-weight: 500;
+            text-decoration: none;
+        }
+
+        .receipt-company .website:hover {
+            text-decoration: underline;
+        }
+
+        .receipt-meta-right {
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .receipt-meta-right .issued {
+            font-size: 12px;
+            color: var(--color-muted);
+        }
+
+        /* ---- Receipt Meta ---- */
+        .receipt-meta {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        @media (max-width: 520px) {
+            .receipt-meta {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .receipt-meta .kv {
+            background: var(--color-bg);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-sm);
+            padding: 8px 14px;
+            transition: background var(--transition), border var(--transition);
+        }
+
+        .receipt-meta .kv .k {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--color-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .receipt-meta .kv .v {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--color-ink);
+            margin-top: 2px;
+            word-break: break-word;
+        }
+
+        .receipt-meta .kv .v .copy-btn {
+            background: none;
+            border: none;
+            color: var(--color-muted);
+            cursor: pointer;
+            font-size: 14px;
+            padding: 0 4px;
+            transition: color var(--transition);
+            margin-left: 6px;
+        }
+
+        .receipt-meta .kv .v .copy-btn:hover {
+            color: var(--color-primary);
+        }
+
+        /* ---- Trip Details ---- */
+        .receipt-section {
+            margin-top: 14px;
+        }
+
+        .receipt-section h3 {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--color-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px dashed var(--color-border);
+            padding-bottom: 5px;
+            margin: 0 0 10px;
+        }
+
+        .trip-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        @media (max-width: 480px) {
+            .trip-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .trip-grid .kv {
+            background: var(--color-bg);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-sm);
+            padding: 8px 14px;
+            transition: background var(--transition), border var(--transition);
+        }
+
+        .trip-grid .kv .k {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--color-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .trip-grid .kv .v {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--color-ink);
+            margin-top: 2px;
+        }
+
+        /* ---- Pricing Table ---- */
+        .receipt-table-wrap {
+            overflow-x: auto;
+            margin-top: 2px;
+        }
+
+        .receipt-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        .receipt-table thead th {
+            background: var(--color-bg);
+            padding: 8px 14px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--color-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            border-bottom: 2px solid var(--color-border);
+        }
+
+        .receipt-table tbody td {
+            padding: 8px 14px;
+            border-bottom: 1px solid var(--color-border);
+            color: var(--color-ink);
+        }
+
+        .receipt-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* ---- Totals ---- */
+        .totals-wrap {
+            margin-top: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 3px;
+            padding-top: 10px;
+            border-top: 2px solid var(--color-border);
+        }
+
+        .totals-row {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 340px;
+            font-size: 14px;
+            gap: 20px;
+        }
+
+        .totals-row .label {
+            color: var(--color-muted);
+        }
+        .totals-row .value {
+            font-weight: 600;
+            color: var(--color-ink);
+            text-align: right;
+        }
+
+        .totals-row.grand {
+            font-size: 18px;
+            font-weight: 800;
+            padding-top: 4px;
+            border-top: 2px solid var(--color-border);
+            margin-top: 4px;
+        }
+
+        .totals-row.grand .value {
+            color: var(--color-primary);
+        }
+
+        /* ---- Payment Status Badge ---- */
+        .payment-badge {
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: var(--radius-full);
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .payment-badge.paid {
+            background: var(--color-success-bg);
+            color: var(--color-success);
+        }
+        .payment-badge.partial {
+            background: var(--color-warning-bg);
+            color: var(--color-warning);
+        }
+        .payment-badge.pending {
+            background: var(--color-danger-bg);
+            color: var(--color-danger);
+        }
+
+        /* ---- Payment Instructions ---- */
+        .payment-instructions {
+            margin-top: 14px;
+            padding: 12px 16px;
+            background: var(--color-warning-bg);
+            border: 1px solid var(--color-warning);
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            color: var(--color-ink-secondary);
+            line-height: 1.8;
+        }
+
+        .payment-instructions strong {
+            color: var(--color-ink);
+        }
+
+        /* ============================================================
+           RECEIPT FOOTER
+           ============================================================ */
+        .receipt-footer-section {
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 2px solid var(--color-border);
+            display: flex;
+            gap: 20px;
+            align-items: stretch;
+        }
+
+        @media (max-width: 640px) {
+            .receipt-footer-section {
+                flex-direction: column;
+                gap: 14px;
+                align-items: center;
+            }
+        }
+
+        .footer-stamp {
+            flex: 0 0 120px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
+        }
+
+        .footer-stamp img {
+            max-width: 110px;
+            height: auto;
+            display: block;
+            border-radius: var(--radius-sm);
+            opacity: 0.85;
+            transition: opacity var(--transition);
+            filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.08));
+        }
+
+        .footer-stamp img:hover {
+            opacity: 1;
+        }
+
+        @media (max-width: 640px) {
+            .footer-stamp {
+                flex: 0 0 auto;
+                padding: 4px;
+            }
+            .footer-stamp img {
+                max-width: 90px;
+            }
+        }
+
+        .footer-assistance {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 2px 0;
+        }
+
+        .footer-assistance .generated-note {
+            font-size: 12px;
+            color: var(--color-muted);
+            font-style: italic;
+            line-height: 1.5;
+        }
+
+        .footer-assistance .generated-note strong {
+            color: var(--color-ink);
+            font-style: normal;
+        }
+
+        .footer-assistance .assistance-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--color-ink);
+            margin-top: 2px;
+            letter-spacing: 0.3px;
+        }
+
+        .footer-assistance .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1px 16px;
+            font-size: 13px;
+            color: var(--color-ink-secondary);
+            margin-top: 2px;
+        }
+
+        .footer-assistance .contact-grid .item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 2px 0;
+        }
+
+        .footer-assistance .contact-grid .item .icon {
+            font-size: 15px;
+            flex-shrink: 0;
+            line-height: 1;
+        }
+
+        .footer-assistance .contact-grid .item a {
+            color: var(--color-primary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color var(--transition);
+        }
+
+        .footer-assistance .contact-grid .item a:hover {
+            color: var(--color-primary-dark);
+            text-decoration: underline;
+        }
+
+        .footer-assistance .thank-you {
+            margin-top: 4px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--color-ink);
+            line-height: 1.5;
+        }
+
+        .footer-assistance .thank-you .highlight {
+            color: var(--color-primary);
+        }
+
+        .footer-assistance .safe-journey {
+            font-size: 12px;
+            color: var(--color-muted);
+            font-style: italic;
+            margin-top: 2px;
+        }
+
+        @media (max-width: 640px) {
+            .footer-assistance .contact-grid {
+                grid-template-columns: 1fr;
+                gap: 3px;
+            }
+            .footer-assistance .assistance-title {
+                font-size: 12px;
+            }
+            .footer-assistance .contact-grid .item {
+                font-size: 12px;
+            }
+            .footer-assistance .thank-you {
+                font-size: 12px;
+            }
+        }
+
+        /* ============================================================
+           RECENT RECEIPTS MODAL
+           ============================================================ */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: var(--color-bg-card);
+            border-radius: var(--radius-lg);
+            max-width: 560px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 24px 28px 20px;
+            box-shadow: 0 24px 64px var(--color-shadow-lg);
+            border: 1px solid var(--color-border);
+            transform: scale(0.96) translateY(12px);
+            transition: transform 0.3s ease, background var(--transition), border var(--transition);
+        }
+
+        .modal-overlay.open .modal-content {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .modal-header h3 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--color-ink);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--color-muted);
+            cursor: pointer;
+            padding: 0 4px;
+            line-height: 1;
+            transition: color var(--transition);
+        }
+
+        .modal-close:hover {
+            color: var(--color-ink);
+        }
+
+        .recent-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .recent-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            background: var(--color-bg);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-sm);
+            transition: background var(--transition), border var(--transition);
+            cursor: pointer;
+        }
+
+        .recent-item:hover {
+            background: var(--color-bg-card-hover);
+        }
+
+        .recent-item .ri-left {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+        }
+
+        .recent-item .ri-number {
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--color-ink);
+        }
+
+        .recent-item .ri-meta {
+            font-size: 12px;
+            color: var(--color-muted);
+        }
+
+        .recent-item .ri-status {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 10px;
+            border-radius: var(--radius-full);
+        }
+
+        .recent-empty {
+            text-align: center;
+            padding: 28px 16px;
+            color: var(--color-muted);
+            font-size: 14px;
+        }
+
+        /* ============================================================
+           PRINT STYLES (A4)
+           ============================================================ */
+        @media print {
+            body {
+                background: #ffffff !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                color: #0b1324 !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                min-height: 100vh !important;
+            }
+
+            .app-header,
+            .card:not(#receipt),
+            .btn-bar,
+            .toast-container,
+            .modal-overlay,
+            .theme-toggle,
+            .btn-recent {
+                display: none !important;
+            }
+
+            .app-wrapper {
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            .app-grid {
+                display: block !important;
+                gap: 0 !important;
+            }
+
+            #receipt {
+                border: none !important;
+                border-radius: 0 !important;
+                box-shadow: none !important;
+                background: #ffffff !important;
+                margin: 0 auto !important;
+                max-width: 210mm !important;
+                width: 100% !important;
+                page-break-inside: avoid !important;
+            }
+
+            .receipt-wrap {
+                padding: 14mm 16mm 12mm !important;
+                max-width: 100% !important;
+            }
+
+            .receipt-stamp-bg {
+                opacity: 0.05 !important;
+                width: 100px !important;
+                height: 100px !important;
+                top: 30px !important;
+                left: 30px !important;
+            }
+
+            .receipt-meta .kv,
+            .trip-grid .kv {
+                background: #f8fafc !important;
+                border-color: #e5e7eb !important;
+            }
+
+            .receipt-table thead th {
+                background: #f8fafc !important;
+            }
+
+            .payment-badge {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .payment-instructions {
+                background: #fef3c7 !important;
+                border-color: #f59e0b !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .receipt-logo {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .totals-row.grand .value {
+                color: #0f766e !important;
+            }
+
+            .btn,
+            .btn-primary,
+            .btn-secondary,
+            .btn-ghost {
+                display: none !important;
+            }
+
+            .footer-stamp img {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                opacity: 0.85 !important;
+            }
+
+            @page {
+                margin: 0;
+                size: A4;
+            }
+        }
+
+        /* ============================================================
+           RESPONSIVE
+           ============================================================ */
+        @media (max-width: 640px) {
+            body {
+                padding: 12px 10px 32px;
+            }
+
+            .app-header {
+                padding: 12px 16px;
+                border-radius: var(--radius-md);
+            }
+
+            .brand-text h1 {
+                font-size: 17px;
+            }
+            .brand-icon {
+                width: 36px;
+                height: 36px;
+                font-size: 14px;
+            }
+
+            .card-header {
+                padding: 12px 16px;
+            }
+            .card-header h2 {
+                font-size: 15px;
+            }
+            .card-body {
+                padding: 12px 16px 16px;
+            }
+
+            .receipt-wrap {
+                padding: 14px 12px 12px;
+            }
+            .receipt-header {
+                gap: 12px;
+            }
+            .receipt-logo {
+                width: 48px;
+                height: 48px;
+                font-size: 16px;
+            }
+            .receipt-company h2 {
+                font-size: 17px;
+            }
+
+            .btn {
+                font-size: 13px;
+                padding: 8px 16px;
+                min-height: 38px;
+            }
+
+            .phone-row select {
+                flex: 0 0 80px;
+                min-width: 60px;
+            }
+            .phone-row #manualCode {
+                flex: 0 0 60px;
+            }
+
+            .toast-container {
+                top: 12px;
+                right: 12px;
+                left: 12px;
+                max-width: 100%;
+            }
+
+            .modal-content {
+                padding: 18px 14px 14px;
+                margin: 12px;
+            }
+
+            .receipt-meta {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .receipt-meta {
+                grid-template-columns: 1fr;
+            }
+            .trip-grid {
+                grid-template-columns: 1fr;
+            }
+            .totals-row {
+                max-width: 100%;
+                font-size: 13px;
+            }
+            .totals-row.grand {
+                font-size: 16px;
+            }
+            .footer-stamp img {
+                max-width: 70px;
+            }
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            border: 0;
+        }
+
+        .text-muted {
+            color: var(--color-muted);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .modal-content::-webkit-scrollbar {
+            width: 6px;
+        }
+        .modal-content::-webkit-scrollbar-track {
+            background: var(--color-bg);
+            border-radius: 4px;
+        }
+        .modal-content::-webkit-scrollbar-thumb {
+            background: var(--color-border);
+            border-radius: 4px;
+        }
+        .modal-content::-webkit-scrollbar-thumb:hover {
+            background: var(--color-muted-light);
+        }
+    </style>
 </head>
+
 <body>
-  <div class="container">
-    <div class="app">
-      <!-- FORM PANEL -->
-      <div class="card">
-        <h2>Booking Inputs</h2>
-        <form id="bookingForm" class="body grid cols-2">
-          <div>
-            <label>Client Full Name *</label>
-            <input id="clientName" placeholder="Client name" required />
-          </div>
-          <div>
-            <label>Client Contact *</label>
-            <div style="display:flex;gap:6px">
-              <select id="countryCode" style="flex:1" required>
-                <option value="">Select Country Code</option>
-                <option value="+1">+1 (United States)</option>
-                <option value="+44">+44 (United Kingdom)</option>
-                <option value="+91">+91 (India)</option>
-                <option value="+61">+61 (Australia)</option>
-                <option value="+81">+81 (Japan)</option>
-                <option value="+971">+971 (UAE)</option>
-                <option value="+92">+92 (Pakistan)</option>
-                <option value="+977">+977 (Nepal)</option>
-                <option value="other">Other (manual)</option>
-              </select>
-              <input id="manualCode" placeholder="Custom Code" style="width:80px;display:none" />
-              <input id="clientContact" placeholder="Phone" style="width:150px" required />
+
+    <!-- TOAST CONTAINER -->
+    <div class="toast-container" id="toastContainer" role="status" aria-live="polite"></div>
+
+    <!-- RECENT RECEIPTS MODAL -->
+    <div class="modal-overlay" id="recentModal" role="dialog" aria-modal="true" aria-labelledby="recentModalTitle">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="recentModalTitle">Recent Receipts</h3>
+                <button class="modal-close" id="recentModalClose" aria-label="Close recent receipts">&times;</button>
             </div>
-          </div>
-
-          <div>
-            <label>Trip / Package Name *</label>
-            <input id="tripName" placeholder="e.g., Everest Base Camp Trek" required />
-          </div>
-
-          <div>
-            <label>Start Date *</label>
-            <input id="startDate" type="date" required />
-          </div>
-          <div>
-            <label>End Date *</label>
-            <input id="endDate" type="date" required />
-          </div>
-
-          <div>
-            <label>Travellers (Adults) *</label>
-            <input id="adults" type="number" min="1" value="1" required />
-          </div>
-
-          <div>
-            <label>Price / Adult (₹) *</label>
-            <input id="priceAdult" type="number" min="1" step="0.01" value="0" required />
-          </div>
-
-          <div>
-            <label>Payment Status *</label>
-            <select id="paymentStatus" required>
-              <option value="paid">Paid</option>
-              <option value="not_paid">Not Paid</option>
-              <option value="partial">Partially Paid</option>
-            </select>
-          </div>
-
-          <div id="partialAmountWrap" style="display:none">
-            <label>Amount Paid (₹)</label>
-            <input id="partialAmount" type="number" min="0" step="0.01" value="0" />
-          </div>
-
-          <div class="btnbar">
-            <button id="generate" type="submit">Generate Receipt</button>
-            <button class="secondary" id="printPdf" type="button" disabled>Print / Save as PDF</button>
-            <button class="ghost" id="downloadHtml" type="button" disabled>Download as HTML</button>
-          </div>
-        </form>
-      </div>
-
-      <!-- RECEIPT PANEL -->
-      <div id="receipt">
-        <div class="wrap">
-          <div class="r-header">
-            <div class="logo"><img src="download.png" alt="Logo"/></div>
-            <div class="company">
-              <h1>Mapping The Himalayas</h1>
-              <div class="sub">Near,Laxman Jhula Bridge,Tapovan, Rishikesh 249192 • www.mappingthehimalayas.com</div>
-            </div>
-            <div style="margin-left:auto;text-align:right">
-              <div class="muted" id="issuedOn" style="margin-top:8px;font-size:12px">Issued: —</div>
-            </div>
-          </div>
-
-          <div class="meta">
-            <div class="kv"><div class="k">Receipt No.</div><div class="v" id="rNo">—</div></div>
-            <div class="kv"><div class="k">Client</div><div class="v" id="rClient">—</div></div>
-            <div class="kv"><div class="k">Contact</div><div class="v" id="rContact">—</div></div>
-          </div>
-
-          <div class="section">
-            <h3>Trip Details</h3>
-            <div class="grid cols-2">
-              <div class="kv"><div class="k">Package</div><div class="v" id="rTrip">—</div></div>
-              <div class="kv"><div class="k">Dates</div><div class="v" id="rDates">—</div></div>
-            </div>
-          </div>
-
-          <div class="section">
-            <h3>Headcount & Pricing</h3>
-            <table>
-              <thead>
-                <tr>
-                  <th>Description</th>
-                  <th>No. of Persons</th>
-                  <th>Unit (₹)</th>
-                  <th>Amount (₹)</th>
-                </tr>
-              </thead>
-              <tbody id="lineItems">
-                <tr><td class="muted" colspan="4">Generate to see line-items…</td></tr>
-              </tbody>
-            </table>
-            <div class="totals">
-              <div class="row"><div>Subtotal</div><div id="tSubtotal">₹0.00</div></div>
-              <div class="row"><div>Payment Status</div><div id="tPayment">—</div></div>
-              <div class="row grand"><div>Grand Total</div><div id="tGrand">₹0.00</div></div>
-            </div>
-          </div>
+            <div id="recentList" class="recent-list"></div>
         </div>
-      </div>
     </div>
-  </div>
 
-  <script>
-    const fmt = (n) => new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'}).format(+n||0);
+    <!-- APP WRAPPER -->
+    <div class="app-wrapper">
 
-    const PREFIX_KEY = 'mth_install_prefix';
-    const COUNTER_KEY = 'mth_seq_counter';
-    let installPrefix = localStorage.getItem(PREFIX_KEY);
-    if(!installPrefix){
-      installPrefix = Array.from({length:3}, ()=> String.fromCharCode(65 + Math.floor(Math.random()*26))).join('');
-      localStorage.setItem(PREFIX_KEY, installPrefix);
-    }
-    let seqCounter = parseInt(localStorage.getItem(COUNTER_KEY) || '0', 10);
-    const nextSlipId = () => {
-      seqCounter += 1;
-      localStorage.setItem(COUNTER_KEY, String(seqCounter));
-      const suffix = Array.from({length:9}, ()=> {
-        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-        return chars.charAt(Math.floor(Math.random()*chars.length));
-      }).join('');
-      return installPrefix + suffix;
-    };
+        <!-- HEADER -->
+        <header class="app-header" role="banner">
+            <div class="brand">
+                <img src="download.png" alt="Mapping The Himalayas" class="brand-icon" style="width:44px;height:44px;object-fit:contain;border-radius:12px;background:transparent;" />
+                <div class="brand-text">
+                    <h1>Mapping The Himalayas</h1>
+                    <div class="tagline">Travel Booking · Receipt Generator</div>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn-recent" id="recentBtn" aria-label="View recent receipts">Recent</button>
+                <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark/light mode">
+                    <span class="icon" id="themeIcon">&#9790;</span>
+                    <span id="themeLabel">Dark</span>
+                </button>
+            </div>
+        </header>
 
-    // Toggle manual country code
-    document.getElementById('countryCode').addEventListener('change', (e)=>{
-      document.getElementById('manualCode').style.display = e.target.value === 'other' ? 'block' : 'none';
-    });
+        <!-- MAIN GRID -->
+        <div class="app-grid">
 
-    // Toggle partial amount
-    document.getElementById('paymentStatus').addEventListener('change',(e)=>{
-      document.getElementById('partialAmountWrap').style.display = e.target.value === 'partial' ? 'block' : 'none';
-    });
+            <!-- FORM PANEL -->
+            <section class="card" aria-label="Booking input form">
+                <div class="card-header">
+                    <h2>Booking Details</h2>
+                    <span class="badge">Required</span>
+                </div>
+                <div class="card-body">
+                    <form id="bookingForm" novalidate>
+                        <div class="form-grid">
 
-    document.getElementById('bookingForm').addEventListener('submit',(e)=>{
-      e.preventDefault();
+                            <div class="form-group">
+                                <label for="guestName">Guest Full Name <span class="required">*</span></label>
+                                <input id="guestName" type="text" placeholder="e.g. Tenzing Norgay" required aria-required="true" />
+                            </div>
 
-      const client = document.getElementById('clientName').value;
-      const codeSel = document.getElementById('countryCode').value;
-      const code = codeSel === 'other' ? document.getElementById('manualCode').value : codeSel;
-      const contact = code + ' ' + document.getElementById('clientContact').value;
-      const trip = document.getElementById('tripName').value;
-      const s = document.getElementById('startDate').value;
-      const eDate = document.getElementById('endDate').value;
-      const adults = +document.getElementById('adults').value;
-      const pAdult = +document.getElementById('priceAdult').value;
-      const payStatus = document.getElementById('paymentStatus').value;
-      const partial = +document.getElementById('partialAmount').value || 0;
+                            <div class="form-group">
+                                <label for="countryCode">Guest Contact <span class="required">*</span></label>
+                                <div class="phone-row">
+                                    <select id="countryCode" aria-label="Country code" required>
+                                        <option value="">Code</option>
+                                        <option value="+1">+1 (US)</option>
+                                        <option value="+44">+44 (UK)</option>
+                                        <option value="+91">+91 (India)</option>
+                                        <option value="+61">+61 (Australia)</option>
+                                        <option value="+81">+81 (Japan)</option>
+                                        <option value="+971">+971 (UAE)</option>
+                                        <option value="+92">+92 (Pakistan)</option>
+                                        <option value="+977">+977 (Nepal)</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                    <input id="manualCode" type="text" placeholder="Code" aria-label="Manual country code" />
+                                    <input id="guestContact" type="tel" placeholder="Phone number" required aria-required="true" />
+                                </div>
+                            </div>
 
-      const receiptNo = nextSlipId();
-      const issueStr = new Date().toLocaleString('en-IN',{dateStyle:'medium', timeStyle:'short'});
-      const dateStr = s && eDate ? `${s} → ${eDate}` : (s || eDate || '—');
+                            <div class="form-group full-width">
+                                <label for="tripName">Trip / Package Name <span class="required">*</span></label>
+                                <input id="tripName" type="text" placeholder="e.g. Everest Base Camp Trek" required aria-required="true" />
+                            </div>
 
-      const subtotal = adults*pAdult;
-      const grand = subtotal;
+                            <div class="form-group">
+                                <label for="startDate">Start Date <span class="required">*</span></label>
+                                <input id="startDate" type="date" required aria-required="true" />
+                            </div>
 
-      let paymentText = '';
-      if(payStatus === 'paid') paymentText = 'Paid in Full';
-      if(payStatus === 'not_paid') paymentText = 'Not Paid';
-      if(payStatus === 'partial') paymentText = `Partially Paid (₹${partial})`;
+                            <div class="form-group">
+                                <label for="endDate">End Date <span class="required">*</span></label>
+                                <input id="endDate" type="date" required aria-required="true" />
+                            </div>
 
-      document.getElementById('rClient').textContent = client;
-      document.getElementById('rContact').textContent = contact;
-      document.getElementById('rTrip').textContent = trip;
-      document.getElementById('rDates').textContent = dateStr;
+                            <div class="form-group">
+                                <label for="adults">Travellers (Adults) <span class="required">*</span></label>
+                                <input id="adults" type="number" min="1" value="1" required aria-required="true" />
+                            </div>
 
-      document.getElementById('rNo').textContent = receiptNo;
-      document.getElementById('issuedOn').textContent = `Issued: ${issueStr}`;
+                            <div class="form-group">
+                                <label for="priceAdult">Price / Adult (₹) <span class="required">*</span></label>
+                                <input id="priceAdult" type="number" min="1" step="0.01" value="0" required aria-required="true" />
+                            </div>
 
-      const tbody = document.getElementById('lineItems');
-      tbody.innerHTML = '';
-      const tr = document.createElement('tr');
-      tr.innerHTML = `<td>Adults</td><td>${adults}</td><td>${fmt(pAdult)}</td><td>${fmt(adults*pAdult)}</td>`;
-      tbody.appendChild(tr);
+                            <div class="form-group">
+                                <label for="paymentStatus">Payment Status <span class="required">*</span></label>
+                                <select id="paymentStatus" required aria-required="true">
+                                    <option value="paid">Paid</option>
+                                    <option value="not_paid">Not Paid</option>
+                                    <option value="partial">Partially Paid</option>
+                                </select>
+                            </div>
 
-      document.getElementById('tSubtotal').textContent = fmt(subtotal);
-      document.getElementById('tGrand').textContent = fmt(grand);
-      document.getElementById('tPayment').textContent = paymentText;
+                            <div class="form-group" id="partialWrap" style="display:none;">
+                                <label for="partialAmount">Amount Paid (₹)</label>
+                                <input id="partialAmount" type="number" min="0" step="0.01" value="0" />
+                                <div class="input-hint">Enter the amount already paid.</div>
+                            </div>
 
-      document.getElementById('printPdf').disabled = false;
-      document.getElementById('downloadHtml').disabled = false;
-    });
+                            <div class="btn-bar">
+                                <button class="btn btn-primary" id="generateBtn" type="submit">Generate Receipt</button>
+                                <button class="btn btn-secondary" id="printBtn" type="button" disabled>Print / PDF</button>
+                                <button class="btn btn-ghost" id="downloadBtn" type="button" disabled>Download HTML</button>
+                            </div>
 
-    document.getElementById('printPdf').addEventListener('click', ()=>{
-      window.print();
-    });
+                        </div>
+                    </form>
+                </div>
+            </section>
 
-    document.getElementById('downloadHtml').addEventListener('click', ()=>{
-      const blob = new Blob([document.documentElement.outerHTML], {type:'text/html'});
-      const a = document.createElement('a');
-      const dt = new Date().toISOString().slice(0,10);
-      a.href = URL.createObjectURL(blob);
-      a.download = `Himalayan_Receipt_${dt}.html`;
-      a.click();
-      URL.revokeObjectURL(a.href);
-    });
-  </script>
+            <!-- RECEIPT PANEL -->
+            <section id="receipt" aria-label="Booking receipt">
+
+                <!-- Stamp Watermark -->
+                <div class="receipt-stamp-bg" aria-hidden="true">
+                    <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="100" cy="100" r="88" stroke="currentColor" stroke-width="6" stroke-dasharray="6 6" opacity="0.7" />
+                        <circle cx="100" cy="100" r="74" stroke="currentColor" stroke-width="4" opacity="0.6" />
+                        <text x="100" y="82" text-anchor="middle" font-size="34" font-weight="800" fill="currentColor" font-family="Inter, sans-serif" letter-spacing="2">MTH</text>
+                        <text x="100" y="108" text-anchor="middle" font-size="12" font-weight="500" fill="currentColor" font-family="Inter, sans-serif" letter-spacing="1.5">MAPPING</text>
+                        <text x="100" y="124" text-anchor="middle" font-size="10" font-weight="400" fill="currentColor" font-family="Inter, sans-serif" letter-spacing="1">THE HIMALAYAS</text>
+                        <path d="M40 100 L160 100" stroke="currentColor" stroke-width="1.5" opacity="0.3" />
+                    </svg>
+                </div>
+
+                <div class="receipt-wrap">
+
+                    <!-- Receipt Header -->
+                    <div class="receipt-header">
+                        <img src="download.png" alt="Mapping The Himalayas" class="receipt-logo" style="width:64px;height:64px;object-fit:contain;border-radius:12px;background:transparent;" />
+                        <div class="receipt-company">
+                            <h2>Mapping The Himalayas</h2>
+                            <div class="address">Near, Laxman Jhula Bridge, Tapovan, Rishikesh, Uttarakhand 249192</div>
+                            <a href="https://www.mappingthehimalayas.com" target="_blank" rel="noopener noreferrer" class="website">www.mappingthehimalayas.com</a>
+                        </div>
+                        <div class="receipt-meta-right">
+                            <div class="issued" id="issuedOn">Issued: —</div>
+                        </div>
+                    </div>
+
+                    <!-- Meta -->
+                    <div class="receipt-meta">
+                        <div class="kv">
+                            <div class="k">Receipt No.</div>
+                            <div class="v" id="rNo">
+                                —
+                                <button class="copy-btn" id="copyReceiptBtn" aria-label="Copy receipt number" title="Copy receipt number">&#128203;</button>
+                            </div>
+                        </div>
+                        <div class="kv">
+                            <div class="k">Guest</div>
+                            <div class="v" id="rGuest">—</div>
+                        </div>
+                        <div class="kv">
+                            <div class="k">Contact</div>
+                            <div class="v" id="rContact">
+                                —
+                                <button class="copy-btn" id="copyContactBtn" aria-label="Copy guest contact" title="Copy contact">&#128203;</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Trip Details -->
+                    <div class="receipt-section">
+                        <h3>Trip Details</h3>
+                        <div class="trip-grid">
+                            <div class="kv">
+                                <div class="k">Package</div>
+                                <div class="v" id="rTrip">—</div>
+                            </div>
+                            <div class="kv">
+                                <div class="k">Dates</div>
+                                <div class="v" id="rDates">—</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pricing -->
+                    <div class="receipt-section">
+                        <h3>Pricing</h3>
+                        <div class="receipt-table-wrap">
+                            <table class="receipt-table" aria-label="Pricing breakdown">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Description</th>
+                                        <th scope="col">Persons</th>
+                                        <th scope="col">Unit (₹)</th>
+                                        <th scope="col">Amount (₹)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="lineItems">
+                                    <tr>
+                                        <td colspan="4" class="text-muted" style="text-align:center;padding:16px 0;">
+                                            Generate a receipt to see details…
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="totals-wrap">
+                            <div class="totals-row">
+                                <span class="label">Subtotal</span>
+                                <span class="value" id="tSubtotal">₹0.00</span>
+                            </div>
+                            <div class="totals-row">
+                                <span class="label">Payment Status</span>
+                                <span class="value" id="tPaymentBadge">—</span>
+                            </div>
+                            <div class="totals-row" id="partialRow" style="display:none;">
+                                <span class="label">Amount Paid</span>
+                                <span class="value" id="tPaid">₹0.00</span>
+                            </div>
+                            <div class="totals-row" id="balanceRow" style="display:none;">
+                                <span class="label">Remaining Balance</span>
+                                <span class="value" id="tBalance">₹0.00</span>
+                            </div>
+                            <div class="totals-row grand">
+                                <span class="label">Grand Total</span>
+                                <span class="value" id="tGrand">₹0.00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Instructions (Partial only) -->
+                    <div class="payment-instructions" id="paymentInstructions" style="display:none;">
+                        <p style="margin:0 0 2px;">
+                            This receipt confirms the advance payment received for your booking.
+                        </p>
+                        <p style="margin:0 0 2px;">
+                            The remaining balance of <strong id="instructionBalance">₹0.00</strong> is payable before the commencement of the trip.
+                        </p>
+                        <p style="margin:0;">
+                            Please retain this receipt as proof of your payment.
+                        </p>
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="receipt-footer-section">
+
+                        <div class="footer-stamp">
+                            <img src="MTH_STAMP-removebg-preview.png" alt="Mapping The Himalayas Official Stamp" />
+                        </div>
+
+                        <div class="footer-assistance">
+                            <div class="generated-note">
+                                This is a computer-generated receipt issued by <strong>Mapping The Himalayas</strong>.
+                            </div>
+
+                            <div class="assistance-title">Need Assistance?</div>
+
+                            <div class="contact-grid">
+                                <div class="item">
+                                    <span class="icon">&#127760;</span>
+                                    <a href="https://www.mappingthehimalayas.com" target="_blank" rel="noopener">www.mappingthehimalayas.com</a>
+                                </div>
+                                <div class="item">
+                                    <span class="icon">&#128241;</span>
+                                    <a href="tel:+917505335151">+91 7505335151</a>
+                                </div>
+                                <div class="item">
+                                    <span class="icon">&#128241;</span>
+                                    <a href="tel:+918958343600">+91 8958343600</a>
+                                </div>
+                                <div class="item">
+                                    <span class="icon">&#9993;</span>
+                                    <a href="mailto:kaly@mappingthehimalayas.com">kaly@mappingthehimalayas.com</a>
+                                </div>
+                            </div>
+
+                            <div class="thank-you">
+                                Thank you for choosing <span class="highlight">Mapping The Himalayas</span>
+                            </div>
+
+                            <div class="safe-journey">
+                                We wish you a safe and memorable journey!
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div><!-- /receipt-wrap -->
+            </section>
+
+        </div><!-- /app-grid -->
+    </div><!-- /app-wrapper -->
+
+    <!-- ============================================================
+    JAVASCRIPT
+    ============================================================ -->
+    <script>
+        (function() {
+            'use strict';
+
+            // DOM CACHE
+            const $ = (sel, ctx = document) => ctx.querySelector(sel);
+            const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
+
+            const dom = {
+                form: $('#bookingForm'),
+                guestName: $('#guestName'),
+                countryCode: $('#countryCode'),
+                manualCode: $('#manualCode'),
+                guestContact: $('#guestContact'),
+                tripName: $('#tripName'),
+                startDate: $('#startDate'),
+                endDate: $('#endDate'),
+                adults: $('#adults'),
+                priceAdult: $('#priceAdult'),
+                paymentStatus: $('#paymentStatus'),
+                partialWrap: $('#partialWrap'),
+                partialAmount: $('#partialAmount'),
+                generateBtn: $('#generateBtn'),
+                printBtn: $('#printBtn'),
+                downloadBtn: $('#downloadBtn'),
+
+                receipt: $('#receipt'),
+                rNo: $('#rNo'),
+                rGuest: $('#rGuest'),
+                rContact: $('#rContact'),
+                rTrip: $('#rTrip'),
+                rDates: $('#rDates'),
+                issuedOn: $('#issuedOn'),
+                lineItems: $('#lineItems'),
+                tSubtotal: $('#tSubtotal'),
+                tPaymentBadge: $('#tPaymentBadge'),
+                tGrand: $('#tGrand'),
+                tPaid: $('#tPaid'),
+                tBalance: $('#tBalance'),
+                partialRow: $('#partialRow'),
+                balanceRow: $('#balanceRow'),
+                paymentInstructions: $('#paymentInstructions'),
+                instructionBalance: $('#instructionBalance'),
+
+                copyReceiptBtn: $('#copyReceiptBtn'),
+                copyContactBtn: $('#copyContactBtn'),
+                printBtn: $('#printBtn'),
+                downloadBtn: $('#downloadBtn'),
+
+                themeToggle: $('#themeToggle'),
+                themeIcon: $('#themeIcon'),
+                themeLabel: $('#themeLabel'),
+
+                recentBtn: $('#recentBtn'),
+                recentModal: $('#recentModal'),
+                recentModalClose: $('#recentModalClose'),
+                recentList: $('#recentList'),
+
+                toastContainer: $('#toastContainer'),
+            };
+
+            // UTILITY
+            const fmt = (n) => new Intl.NumberFormat('en-IN', {
+                style: 'currency',
+                currency: 'INR',
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+            }).format(+n || 0);
+
+            const randomStr = (len = 9) => {
+                const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+                let out = '';
+                for (let i = 0; i < len; i++) {
+                    out += chars.charAt(Math.floor(Math.random() * chars.length));
+                }
+                return out;
+            };
+
+            const todayISO = () => new Date().toISOString().slice(0, 10);
+
+            const formatDate = (iso) => {
+                if (!iso) return '—';
+                try {
+                    const d = new Date(iso + 'T00:00:00');
+                    return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+                } catch {
+                    return iso;
+                }
+            };
+
+            const setText = (el, txt) => { if (el) el.textContent = txt; };
+
+            // LOCAL STORAGE
+            const PREFIX_KEY = 'mth_install_prefix';
+            const COUNTER_KEY = 'mth_seq_counter';
+            const RECENTS_KEY = 'mth_recent_receipts';
+            const THEME_KEY = 'mth_theme';
+            const AUTOSAVE_KEY = 'mth_autosave';
+
+            function getInstallPrefix() {
+                let prefix = localStorage.getItem(PREFIX_KEY);
+                if (!prefix) {
+                    prefix = Array.from({ length: 3 }, () =>
+                        String.fromCharCode(65 + Math.floor(Math.random() * 26))
+                    ).join('');
+                    localStorage.setItem(PREFIX_KEY, prefix);
+                }
+                return prefix;
+            }
+
+            function generateReceiptNumber() {
+                let counter = parseInt(localStorage.getItem(COUNTER_KEY) || '0', 10);
+                counter += 1;
+                localStorage.setItem(COUNTER_KEY, String(counter));
+                const prefix = getInstallPrefix();
+                return prefix + randomStr(9);
+            }
+
+            // THEME
+            const themes = {
+                light: { icon: '☾', label: 'Dark', value: 'light' },
+                dark: { icon: '☀', label: 'Light', value: 'dark' },
+            };
+
+            function getCurrentTheme() {
+                return document.documentElement.getAttribute('data-theme') || 'light';
+            }
+
+            function setTheme(theme) {
+                const t = theme === 'dark' ? themes.dark : themes.light;
+                document.documentElement.setAttribute('data-theme', t.value);
+                setText(dom.themeIcon, t.icon);
+                setText(dom.themeLabel, t.label);
+                localStorage.setItem(THEME_KEY, t.value);
+            }
+
+            function toggleTheme() {
+                const current = getCurrentTheme();
+                setTheme(current === 'light' ? 'dark' : 'light');
+                showToast('info', 'Switched to ' + (current === 'light' ? 'dark' : 'light') + ' mode');
+            }
+
+            function loadTheme() {
+                const saved = localStorage.getItem(THEME_KEY);
+                if (saved === 'dark' || saved === 'light') {
+                    setTheme(saved);
+                } else {
+                    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                    setTheme(prefersDark ? 'dark' : 'light');
+                }
+            }
+
+            // TOAST
+            function showToast(type, message, duration = 4000) {
+                const container = dom.toastContainer;
+                if (!container) return;
+
+                const toast = document.createElement('div');
+                toast.className = 'toast toast-' + type;
+                toast.setAttribute('role', 'alert');
+
+                const iconMap = {
+                    success: '✓',
+                    error: '✗',
+                    warning: '⚠',
+                    info: 'i',
+                };
+
+                toast.innerHTML = `
+                    <span class="toast-icon">${iconMap[type] || 'i'}</span>
+                    <span class="toast-content">${message}</span>
+                    <button class="toast-dismiss" aria-label="Dismiss notification">&times;</button>
+                `;
+
+                const dismissBtn = toast.querySelector('.toast-dismiss');
+                dismissBtn.addEventListener('click', () => dismissToast(toast));
+
+                container.appendChild(toast);
+
+                const timer = setTimeout(() => dismissToast(toast), duration);
+                toast._timer = timer;
+
+                toast.addEventListener('mouseenter', () => clearTimeout(toast._timer));
+                toast.addEventListener('mouseleave', () => {
+                    toast._timer = setTimeout(() => dismissToast(toast), 1500);
+                });
+            }
+
+            function dismissToast(toast) {
+                if (toast.classList.contains('hiding')) return;
+                toast.classList.add('hiding');
+                clearTimeout(toast._timer);
+                setTimeout(() => {
+                    if (toast.parentNode) toast.parentNode.removeChild(toast);
+                }, 300);
+            }
+
+            // RECENT RECEIPTS
+            function getRecentReceipts() {
+                try {
+                    return JSON.parse(localStorage.getItem(RECENTS_KEY)) || [];
+                } catch {
+                    return [];
+                }
+            }
+
+            function saveRecentReceipt(receiptData) {
+                const recents = getRecentReceipts();
+                recents.unshift({ ...receiptData, timestamp: Date.now() });
+                if (recents.length > 10) recents.length = 10;
+                localStorage.setItem(RECENTS_KEY, JSON.stringify(recents));
+            }
+
+            function renderRecentList() {
+                const recents = getRecentReceipts();
+                const list = dom.recentList;
+                if (!list) return;
+
+                if (recents.length === 0) {
+                    list.innerHTML =
+                        '<div class="recent-empty">No recent receipts yet.<br />Generate your first receipt!</div>';
+                    return;
+                }
+
+                list.innerHTML = '';
+                recents.forEach((item) => {
+                    const div = document.createElement('div');
+                    div.className = 'recent-item';
+                    div.setAttribute('role', 'button');
+                    div.setAttribute('tabindex', '0');
+                    div.setAttribute('aria-label', 'Receipt ' + item.receiptNo + ' for ' + item.guest);
+
+                    const statusClass = item.paymentStatus === 'paid' ? 'paid' :
+                        item.paymentStatus === 'partial' ? 'partial' : 'pending';
+                    const statusLabel = item.paymentStatus === 'paid' ? 'PAID' :
+                        item.paymentStatus === 'partial' ? 'PARTIAL' : 'PENDING';
+
+                    div.innerHTML = `
+                        <div class="ri-left">
+                            <span class="ri-number">${item.receiptNo}</span>
+                            <span class="ri-meta">${item.guest} · ${item.trip} · ${fmt(item.grand)}</span>
+                        </div>
+                        <span class="ri-status payment-badge ${statusClass}">${statusLabel}</span>
+                    `;
+
+                    div.addEventListener('click', () => {
+                        loadReceiptFromRecent(item);
+                        closeRecentModal();
+                        showToast('success', 'Loaded receipt ' + item.receiptNo);
+                    });
+
+                    div.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            div.click();
+                        }
+                    });
+
+                    list.appendChild(div);
+                });
+            }
+
+            function loadReceiptFromRecent(data) {
+                setText(dom.rNo, data.receiptNo);
+                setText(dom.rGuest, data.guest);
+                setText(dom.rContact, data.contact);
+                setText(dom.rTrip, data.trip);
+                setText(dom.rDates, data.dates);
+                setText(dom.issuedOn, 'Issued: ' + data.issued);
+
+                const tbody = dom.lineItems;
+                tbody.innerHTML = '';
+                const tr = document.createElement('tr');
+                tr.innerHTML =
+                    '<td>Adults</td><td>' + data.adults + '</td><td>' + fmt(data.priceAdult) + '</td><td>' + fmt(data
+                    .subtotal) + '</td>';
+                tbody.appendChild(tr);
+
+                setText(dom.tSubtotal, fmt(data.subtotal));
+                setText(dom.tGrand, fmt(data.grand));
+
+                const badge = dom.tPaymentBadge;
+                const status = data.paymentStatus;
+                const statusMap = {
+                    paid: { text: 'PAID', cls: 'paid' },
+                    partial: { text: 'PARTIALLY PAID', cls: 'partial' },
+                    not_paid: { text: 'PAYMENT PENDING', cls: 'pending' },
+                };
+                const info = statusMap[status] || statusMap.not_paid;
+                badge.textContent = info.text;
+                badge.className = 'payment-badge ' + info.cls;
+
+                const isPartial = status === 'partial';
+                dom.partialRow.style.display = isPartial ? 'flex' : 'none';
+                dom.balanceRow.style.display = isPartial ? 'flex' : 'none';
+                if (isPartial) {
+                    const paid = data.partialAmount || 0;
+                    const balance = data.grand - paid;
+                    setText(dom.tPaid, fmt(paid));
+                    setText(dom.tBalance, fmt(balance));
+                }
+
+                dom.paymentInstructions.style.display = isPartial ? 'block' : 'none';
+                if (isPartial) {
+                    const balance = data.grand - (data.partialAmount || 0);
+                    setText(dom.instructionBalance, fmt(balance));
+                }
+
+                dom.printBtn.disabled = false;
+                dom.downloadBtn.disabled = false;
+            }
+
+            function openRecentModal() {
+                renderRecentList();
+                dom.recentModal.classList.add('open');
+                setTimeout(() => dom.recentModalClose.focus(), 100);
+                document.addEventListener('keydown', handleModalEscape);
+            }
+
+            function closeRecentModal() {
+                dom.recentModal.classList.remove('open');
+                document.removeEventListener('keydown', handleModalEscape);
+                dom.recentBtn.focus();
+            }
+
+            function handleModalEscape(e) {
+                if (e.key === 'Escape') closeRecentModal();
+            }
+
+            // AUTO-SAVE
+            function saveFormState() {
+                const data = {
+                    guestName: dom.guestName.value,
+                    countryCode: dom.countryCode.value,
+                    manualCode: dom.manualCode.value,
+                    guestContact: dom.guestContact.value,
+                    tripName: dom.tripName.value,
+                    startDate: dom.startDate.value,
+                    endDate: dom.endDate.value,
+                    adults: dom.adults.value,
+                    priceAdult: dom.priceAdult.value,
+                    paymentStatus: dom.paymentStatus.value,
+                    partialAmount: dom.partialAmount.value,
+                };
+                try {
+                    localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(data));
+                } catch { /* ignore */ }
+            }
+
+            function loadFormState() {
+                try {
+                    const raw = localStorage.getItem(AUTOSAVE_KEY);
+                    if (!raw) return;
+                    const data = JSON.parse(raw);
+                    if (data.guestName) dom.guestName.value = data.guestName;
+                    if (data.countryCode) dom.countryCode.value = data.countryCode;
+                    if (data.manualCode) dom.manualCode.value = data.manualCode;
+                    if (data.guestContact) dom.guestContact.value = data.guestContact;
+                    if (data.tripName) dom.tripName.value = data.tripName;
+                    if (data.startDate) dom.startDate.value = data.startDate;
+                    if (data.endDate) dom.endDate.value = data.endDate;
+                    if (data.adults) dom.adults.value = data.adults;
+                    if (data.priceAdult) dom.priceAdult.value = data.priceAdult;
+                    if (data.paymentStatus) dom.paymentStatus.value = data.paymentStatus;
+                    if (data.partialAmount) dom.partialAmount.value = data.partialAmount;
+                    dom.paymentStatus.dispatchEvent(new Event('change'));
+                } catch { /* ignore */ }
+            }
+
+            // VALIDATION
+            function validateForm() {
+                const errors = [];
+
+                const guest = dom.guestName.value.trim();
+                if (!guest) errors.push('Guest name is required.');
+
+                const contact = dom.guestContact.value.trim();
+                if (!contact) errors.push('Phone number is required.');
+                else if (!/^[0-9+\-\s()]{6,20}$/.test(contact)) {
+                    errors.push('Please enter a valid phone number.');
+                }
+
+                const trip = dom.tripName.value.trim();
+                if (!trip) errors.push('Trip / Package name is required.');
+
+                const start = dom.startDate.value;
+                const end = dom.endDate.value;
+                if (!start) errors.push('Start date is required.');
+                if (!end) errors.push('End date is required.');
+                if (start && end && new Date(end) < new Date(start)) {
+                    errors.push('End date cannot be before start date.');
+                }
+
+                const adults = parseInt(dom.adults.value, 10);
+                if (!adults || adults < 1) errors.push('At least 1 adult is required.');
+
+                const price = parseFloat(dom.priceAdult.value);
+                if (!price || price <= 0) errors.push('Price per adult must be greater than 0.');
+
+                const payStatus = dom.paymentStatus.value;
+                if (payStatus === 'partial') {
+                    const partial = parseFloat(dom.partialAmount.value) || 0;
+                    const total = adults * price;
+                    if (partial <= 0) errors.push('Please enter a valid partial payment amount.');
+                    if (partial > total) errors.push('Partial payment cannot exceed the total amount.');
+                }
+
+                return errors;
+            }
+
+            // GENERATE RECEIPT
+            function generateReceipt() {
+                const errors = validateForm();
+                if (errors.length > 0) {
+                    errors.forEach(function(err) { showToast('error', err); });
+                    return;
+                }
+
+                const guest = dom.guestName.value.trim();
+                const codeSel = dom.countryCode.value;
+                const code = codeSel === 'other' ? dom.manualCode.value.trim() : codeSel;
+                const contact = code + ' ' + dom.guestContact.value.trim();
+                const trip = dom.tripName.value.trim();
+                const start = dom.startDate.value;
+                const end = dom.endDate.value;
+                const adults = parseInt(dom.adults.value, 10);
+                const priceAdult = parseFloat(dom.priceAdult.value);
+                const payStatus = dom.paymentStatus.value;
+                const partial = parseFloat(dom.partialAmount.value) || 0;
+
+                const receiptNo = generateReceiptNumber();
+                const issueStr = new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+                const dateDisplay = start && end ?
+                    formatDate(start) + ' → ' + formatDate(end) :
+                    (start ? formatDate(start) : '—');
+
+                const subtotal = adults * priceAdult;
+                const grand = subtotal;
+
+                setText(dom.rNo, receiptNo);
+                setText(dom.rGuest, guest);
+                setText(dom.rContact, contact);
+                setText(dom.rTrip, trip);
+                setText(dom.rDates, dateDisplay);
+                setText(dom.issuedOn, 'Issued: ' + issueStr);
+
+                const tbody = dom.lineItems;
+                tbody.innerHTML = '';
+                const tr = document.createElement('tr');
+                tr.innerHTML =
+                    '<td>Adults</td><td>' + adults + '</td><td>' + fmt(priceAdult) + '</td><td>' + fmt(subtotal) +
+                    '</td>';
+                tbody.appendChild(tr);
+
+                setText(dom.tSubtotal, fmt(subtotal));
+                setText(dom.tGrand, fmt(grand));
+
+                const badge = dom.tPaymentBadge;
+                const statusMap = {
+                    paid: { text: 'PAID', cls: 'paid' },
+                    partial: { text: 'PARTIALLY PAID', cls: 'partial' },
+                    not_paid: { text: 'PAYMENT PENDING', cls: 'pending' },
+                };
+                const info = statusMap[payStatus] || statusMap.not_paid;
+                badge.textContent = info.text;
+                badge.className = 'payment-badge ' + info.cls;
+
+                const isPartial = payStatus === 'partial';
+                dom.partialRow.style.display = isPartial ? 'flex' : 'none';
+                dom.balanceRow.style.display = isPartial ? 'flex' : 'none';
+                if (isPartial) {
+                    const paid = Math.min(partial, grand);
+                    const balance = grand - paid;
+                    setText(dom.tPaid, fmt(paid));
+                    setText(dom.tBalance, fmt(balance));
+                }
+
+                dom.paymentInstructions.style.display = isPartial ? 'block' : 'none';
+                if (isPartial) {
+                    const paid = Math.min(partial, grand);
+                    const balance = grand - paid;
+                    setText(dom.instructionBalance, fmt(balance));
+                }
+
+                dom.printBtn.disabled = false;
+                dom.downloadBtn.disabled = false;
+
+                const receiptData = {
+                    receiptNo: receiptNo,
+                    guest: guest,
+                    contact: contact,
+                    trip: trip,
+                    dates: dateDisplay,
+                    issued: issueStr,
+                    adults: adults,
+                    priceAdult: priceAdult,
+                    subtotal: subtotal,
+                    grand: grand,
+                    paymentStatus: payStatus,
+                    partialAmount: isPartial ? Math.min(partial, grand) : 0,
+                };
+                saveRecentReceipt(receiptData);
+                saveFormState();
+
+                showToast('success', 'Receipt ' + receiptNo + ' generated successfully!');
+            }
+
+            // COPY
+            function copyText(text, successMsg) {
+                if (!navigator.clipboard) {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    try {
+                        document.execCommand('copy');
+                        showToast('success', successMsg || 'Copied!');
+                    } catch {
+                        showToast('error', 'Could not copy.');
+                    }
+                    document.body.removeChild(ta);
+                    return;
+                }
+                navigator.clipboard.writeText(text).then(function() {
+                    showToast('success', successMsg || 'Copied!');
+                }).catch(function() {
+                    showToast('error', 'Could not copy.');
+                });
+            }
+
+            // PRINT / PDF
+            function printReceipt() {
+                window.print();
+            }
+
+            // DOWNLOAD HTML
+            function downloadHTML() {
+                const doctype = '<!DOCTYPE html>\n';
+                const html = document.documentElement.outerHTML;
+                const blob = new Blob([doctype + html], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                const dt = todayISO();
+                a.download = 'MappingTheHimalayas_Receipt_' + dt + '.html';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(a.href);
+                showToast('success', 'HTML downloaded successfully!');
+            }
+
+            // EVENT BINDING
+            dom.themeToggle.addEventListener('click', toggleTheme);
+
+            dom.countryCode.addEventListener('change', function() {
+                const showManual = this.value === 'other';
+                dom.manualCode.style.display = showManual ? 'block' : 'none';
+                if (showManual) dom.manualCode.focus();
+            });
+
+            dom.paymentStatus.addEventListener('change', function() {
+                const isPartial = this.value === 'partial';
+                dom.partialWrap.style.display = isPartial ? 'block' : 'none';
+                if (isPartial) dom.partialAmount.focus();
+            });
+
+            dom.form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                generateReceipt();
+            });
+
+            dom.printBtn.addEventListener('click', printReceipt);
+            dom.downloadBtn.addEventListener('click', downloadHTML);
+
+            dom.copyReceiptBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const num = dom.rNo.textContent.replace('📋', '').trim();
+                if (num && num !== '—') {
+                    copyText(num, 'Receipt number ' + num + ' copied!');
+                } else {
+                    showToast('warning', 'Generate a receipt first.');
+                }
+            });
+
+            dom.copyContactBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const contact = dom.rContact.textContent.replace('📋', '').trim();
+                if (contact && contact !== '—') {
+                    copyText(contact, 'Contact copied!');
+                } else {
+                    showToast('warning', 'Generate a receipt first.');
+                }
+            });
+
+            dom.recentBtn.addEventListener('click', openRecentModal);
+            dom.recentModalClose.addEventListener('click', closeRecentModal);
+
+            dom.recentModal.addEventListener('click', function(e) {
+                if (e.target === this) closeRecentModal();
+            });
+
+            const formInputs = $$('input, select', dom.form);
+            formInputs.forEach(function(el) {
+                el.addEventListener('change', saveFormState);
+                el.addEventListener('input', saveFormState);
+            });
+
+            // INIT
+            function init() {
+                loadTheme();
+                loadFormState();
+                dom.paymentStatus.dispatchEvent(new Event('change'));
+
+                if (!dom.startDate.value) {
+                    dom.startDate.value = todayISO();
+                }
+                if (!dom.endDate.value) {
+                    const d = new Date();
+                    d.setDate(d.getDate() + 7);
+                    dom.endDate.value = d.toISOString().slice(0, 10);
+                }
+
+                setTimeout(function() {
+                    showToast('info', 'Welcome! Fill in the details and generate a receipt.', 3000);
+                }, 400);
+            }
+
+            init();
+
+        })();
+    </script>
+
 </body>
 </html>
